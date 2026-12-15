@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
@@ -10,13 +11,15 @@ export const RegisterPage = () => {
   const navigate = useNavigate();
 
   const [institutions, setInstitutions] = useState([]);
+  const [loadingInstitutions, setLoadingInstitutions] = useState(true);
+
   const [form, setForm] = useState({
     name: '',
     email: '',
     password: '',
     institutionId: '',
-    institution: '',
   });
+
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -24,23 +27,34 @@ export const RegisterPage = () => {
     api
       .get('/institutions')
       .then((data) => setInstitutions(data.institutions || []))
-      .catch(() => setInstitutions([]));
+      .catch(() => {
+        setInstitutions([]);
+        setError('Unable to load institutions. Please refresh the page.');
+      })
+      .finally(() => setLoadingInstitutions(false));
   }, []);
 
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const set = (key) => (e) =>
+    setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const onSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    if (!form.institutionId) {
+      setError('Please select your institution.');
+      return;
+    }
+
     setBusy(true);
+
     try {
       const payload = {
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
+        institutionId: form.institutionId,
       };
-      if (form.institutionId) payload.institutionId = form.institutionId;
-      else if (form.institution.trim()) payload.institution = form.institution.trim();
 
       const user = await register(payload);
       navigate(homeForRole(user.role), { replace: true });
@@ -55,8 +69,13 @@ export const RegisterPage = () => {
     <div className="auth-wrap">
       <form className="auth-card" onSubmit={onSubmit}>
         <h1>Create student account</h1>
-        <p className="subtitle">Public registration always creates a student account.</p>
+
+        <p className="subtitle">
+          Public registration always creates a student account.
+        </p>
+
         <ErrorAlert error={error} />
+
         <label className="field">
           Full name
           <input
@@ -68,6 +87,7 @@ export const RegisterPage = () => {
             placeholder="Your name"
           />
         </label>
+
         <label className="field">
           Email
           <input
@@ -79,6 +99,7 @@ export const RegisterPage = () => {
             placeholder="you@example.com"
           />
         </label>
+
         <label className="field">
           Password
           <input
@@ -91,39 +112,40 @@ export const RegisterPage = () => {
             placeholder="At least 6 characters"
           />
         </label>
-        {institutions.length > 0 ? (
-          <label className="field">
-            Institution
-            <select
-              required
-              value={form.institutionId}
-              onChange={set('institutionId')}
-            >
-              <option value="" disabled>
-                Choose your institution
+
+        <label className="field">
+          Institution
+          <select
+            required
+            value={form.institutionId}
+            onChange={set('institutionId')}
+            disabled={loadingInstitutions || institutions.length === 0}
+          >
+            <option value="">
+              {loadingInstitutions
+                ? 'Loading institutions...'
+                : institutions.length === 0
+                  ? 'No institutions available'
+                  : 'Choose your institution'}
+            </option>
+
+            {institutions.map((inst) => (
+              <option key={inst._id} value={inst._id}>
+                {inst.name}
               </option>
-              {institutions.map((inst) => (
-                <option key={inst._id} value={inst._id}>
-                  {inst.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <label className="field">
-            Institution name
-            <input
-              type="text"
-              required
-              value={form.institution}
-              onChange={set('institution')}
-              placeholder="e.g. KitBridge College"
-            />
-          </label>
-        )}
-        <button className="btn" type="submit" disabled={busy} style={{ width: '100%' }}>
-          {busy ? 'Creating account…' : 'Create account'}
+            ))}
+          </select>
+        </label>
+
+        <button
+          className="btn"
+          type="submit"
+          disabled={busy || loadingInstitutions || institutions.length === 0}
+          style={{ width: '100%' }}
+        >
+          {busy ? 'Creating account...' : 'Create account'}
         </button>
+
         <p className="muted" style={{ marginTop: '1rem' }}>
           Already have an account? <Link to="/login">Sign in</Link>
         </p>
