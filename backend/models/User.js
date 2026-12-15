@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const Institution = require('./Institution');
 
 // Roles that must never be self-assigned through public registration.
 const PRIVILEGED_ROLES = ['sports_manager', 'institution_admin'];
@@ -39,8 +40,16 @@ const userSchema = new mongoose.Schema(
     },
     institution: {
       type: String,
-      required: [true, 'Please provide your institution'],
+      // Legacy free-text name, kept until the institutionId backfill is
+      // verified. New flows use institutionId; registration no longer
+      // requires this field.
+      required: false,
       trim: true,
+    },
+    institutionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Institution',
+      index: true,
     },
     role: {
       type: String,
@@ -82,6 +91,23 @@ userSchema.pre('validate', function () {
 
 // Hash the password before saving, but only when it was actually changed,
 // so re-saving a user (e.g. a profile update) does not hash the hash.
+// Keep the legacy institution string in sync with the trusted referenced
+// record. When institutionId is set, the display name always comes from
+// the Institution document — never from client-supplied text.
+userSchema.pre('validate', async function () {
+  if (!this.institutionId) {
+    return;
+  }
+
+  const institution = await Institution.findById(this.institutionId).select('name');
+  if (!institution) {
+    this.invalidate('institutionId', 'Please choose a valid institution');
+    return;
+  }
+
+  this.institution = institution.name;
+});
+
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) {
     return;

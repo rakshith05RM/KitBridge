@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Institution = require('../models/Institution');
 
 // Only these user fields may leave the server. The password hash is never
 // included, even when a document was deliberately loaded with it for login.
@@ -8,6 +9,7 @@ const safeUser = (user) => ({
   name: user.name,
   email: user.email,
   institution: user.institution,
+  institutionId: user.institutionId || null,
   role: user.role,
   createdAt: user.createdAt,
   updatedAt: user.updatedAt,
@@ -73,7 +75,28 @@ const handleAuthError = (res, error) => {
 // @access  Public
 const register = async (req, res) => {
   try {
-    const { name, email, password, institution } = req.body || {};
+    const { name, email, password, institution, institutionId } = req.body || {};
+
+    // Institution linking: prefer an explicit institutionId (must exist);
+    // otherwise resolve the supplied name to a trusted Institution record
+    // server-side. The model's validate hook then derives the display
+    // name from that record. Before any institution exists (fresh DB),
+    // fall back to storing the name only so early registration still works.
+    let linkedInstitutionId = institutionId || null;
+
+    if (institutionId) {
+      const picked = await Institution.findById(institutionId).select('_id name');
+      if (!picked) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please choose a valid institution',
+        });
+      }
+      linkedInstitutionId = picked._id;
+    } else if (institution && typeof institution === 'string' && institution.trim()) {
+      const resolved = await Institution.findOrCreateByName(institution);
+      linkedInstitutionId = resolved._id;
+    }
 
     // Whitelist accepted registration fields and explicitly force the
     // student role. Any client-supplied role is ignored here; the User
@@ -83,6 +106,7 @@ const register = async (req, res) => {
       email,
       password,
       institution,
+      institutionId: linkedInstitutionId,
       role: 'student',
     });
 
