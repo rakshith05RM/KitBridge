@@ -140,6 +140,30 @@ JWT_SECRET=your_secure_jwt_secret
 
 Replace the placeholder values with your own configuration. Never commit your actual `.env` file or database credentials.
 
+
+### Institution Setup
+
+KitBridge includes a setup script to create the initial 10 institutions and their Institution Administrator accounts.
+
+Add the following variable to the backend `.env` file:
+
+```env
+COLLEGE_ADMIN_PASSWORD=your_secure_admin_password
+```
+
+Use a secure password of at least 6 characters. This password is used for the initial Institution Administrator accounts created by the setup script.
+
+After configuring the backend environment and connecting to MongoDB, run the following command from the `backend` directory:
+
+```bash
+node scripts/setupColleges.js
+```
+
+The script creates the initial institutions and their corresponding administrator accounts. Institution Administrators can subsequently sign in using their institution-specific email addresses and the configured initial password.
+
+**Note:** Run this script only when performing the initial database setup. It also contains legacy institution cleanup logic, so review its behavior before running it against an existing database.
+
+
 ### Frontend Setup
 
 Open another terminal and navigate to the frontend directory:
