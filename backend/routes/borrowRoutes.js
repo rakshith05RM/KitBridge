@@ -4,6 +4,7 @@ const {
   listMyBorrowRequests,
   cancelBorrowRequest,
   listPendingRequests,
+  listApprovedRequests,
   decideBorrowRequest,
 } = require('../controllers/borrowController');
 const protect = require('../middleware/auth');
@@ -20,6 +21,7 @@ router.post('/', studentOnly, createBorrowRequest);
 router.get('/me', studentOnly, listMyBorrowRequests);
 router.post('/:id/cancel', studentOnly, cancelBorrowRequest);
 router.get('/pending', staffOnly, listPendingRequests);
+router.get('/approved', staffOnly, listApprovedRequests);
 router.post('/:id/decide', staffOnly, decideBorrowRequest);
 
 module.exports = router;

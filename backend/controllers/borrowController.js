@@ -314,11 +314,32 @@ const decideBorrowRequest = async (req, res) => {
   }
 };
 
+// @desc    List approved requests awaiting issue (staff)
+// @route   GET /api/borrow-requests/approved
+// @access  Private/SportsManager|InstitutionAdmin
+const listApprovedRequests = async (req, res) => {
+  try {
+    if (!requireInstitution(req, res)) return undefined;
+
+    const requests = await populate(
+      BorrowRequest.find({
+        institution: req.user.institutionId,
+        status: 'approved',
+      }).sort({ decidedAt: 1 })
+    );
+
+    return res.status(200).json({ success: true, borrowRequests: requests });
+  } catch (error) {
+    return handleError(res, error);
+  }
+};
+
 module.exports = {
   createBorrowRequest,
   listMyBorrowRequests,
   cancelBorrowRequest,
   listPendingRequests,
+  listApprovedRequests,
   decideBorrowRequest,
   // Shared helpers for the issue/return controllers.
   recordTransaction,
