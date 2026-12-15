@@ -1,0 +1,25 @@
+@'
+# Secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build files
+dist/
+**/dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db
+'@ | Set-Content .gitignore
