@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { homeForRole } from '../components/ProtectedRoute';
 import { ErrorAlert, errorMessage } from '../components/ui';
+import { AuthFrame } from '../components/AuthFrame';
 
 export const LoginPage = () => {
   const { login } = useAuth();
@@ -27,9 +28,9 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="auth-wrap">
+    <AuthFrame>
       <form className="auth-card" onSubmit={onSubmit}>
-        <h1>KitBridge</h1>
+        <h1>Welcome back</h1>
         <p className="subtitle">Sign in to borrow and manage sports equipment.</p>
         <ErrorAlert error={error} />
         <label className="field">
@@ -54,13 +55,13 @@ export const LoginPage = () => {
             placeholder="Your password"
           />
         </label>
-        <button className="btn" type="submit" disabled={busy} style={{ width: '100%' }}>
+        <button className="btn" type="submit" disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
-        <p className="muted" style={{ marginTop: '1rem' }}>
+        <p className="auth-footer">
           New student? <Link to="/register">Create an account</Link>
         </p>
       </form>
-    </div>
+    </AuthFrame>
   );
 };

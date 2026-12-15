@@ -5,6 +5,7 @@ import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { homeForRole } from '../components/ProtectedRoute';
 import { ErrorAlert, errorMessage } from '../components/ui';
+import { AuthFrame } from '../components/AuthFrame';
 
 export const RegisterPage = () => {
   const { register } = useAuth();
@@ -66,7 +67,7 @@ export const RegisterPage = () => {
   };
 
   return (
-    <div className="auth-wrap">
+    <AuthFrame>
       <form className="auth-card" onSubmit={onSubmit}>
         <h1>Create student account</h1>
 
@@ -141,15 +142,14 @@ export const RegisterPage = () => {
           className="btn"
           type="submit"
           disabled={busy || loadingInstitutions || institutions.length === 0}
-          style={{ width: '100%' }}
         >
           {busy ? 'Creating account...' : 'Create account'}
         </button>
 
-        <p className="muted" style={{ marginTop: '1rem' }}>
+        <p className="auth-footer">
           Already have an account? <Link to="/login">Sign in</Link>
         </p>
       </form>
-    </div>
+    </AuthFrame>
   );
 };
